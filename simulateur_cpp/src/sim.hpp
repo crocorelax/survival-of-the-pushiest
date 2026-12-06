@@ -42,7 +42,7 @@ inline Vec2 dir(double angle) { return {std::cos(angle), std::sin(angle)}; }
 
 // ------------------------------------------------------------------ configuration
 // "task sheet" = value from the scenario table; "choice" = not fixed by the
-// task sheet, the team must justify it in the report.
+// task sheet, justified in the report (section 1).
 struct Config {
     // arena
     double arena_size = 2.0;                              // task sheet
@@ -108,7 +108,6 @@ struct Config {
     double light_ref_distance = 0.6, light_ambient = 0.02;
     bool light_occlusion = false;                         // choice: the T-wall does not hide the lamp
     double light_noise_std = 0.02;
-    // bucket camera
     // bucket camera (choice): ONE front camera, 35 deg field of view, one value.
     // camera_enabled = false: the camera always reads 0 (ablation experiment: the robot cannot tell a bucket from a
     // wall). The input stays, so the network and the genome do not change. The fitness term "buckets seen" is a

@@ -52,7 +52,7 @@ using sim::Vec2;
 namespace {
 
 // ------------------------------------------------------------------ application state
-// Who drives the robot. The neural network is the team's controller (controller.cpp);
+// Who drives the robot. The neural network is ctrl::Controller (controller.cpp);
 // the random wandering is only a test input.
 enum class Mode { Wander, Network, Keyboard };
 
@@ -65,7 +65,7 @@ struct App {
     int forced_buckets = -1;
     Mode mode = Mode::Wander;
     bool paused = false, show_rays = true;
-    // neural network built from a random genome (step 4 of the controller)
+    // neural network: the evolved genome (--genome-file), else a random one
     ctrl::Arch arch = ctrl::Arch::B;
     int n_hidden = 9;
     uint64_t genome_seed = 0;
@@ -101,8 +101,8 @@ const wchar_t* arch_name(ctrl::Arch a) {
     return a == ctrl::Arch::A ? L"A" : a == ctrl::Arch::B ? L"B" : a == ctrl::Arch::C ? L"C" : a == ctrl::Arch::D ? L"D" : L"NEAT";
 }
 
-// Builds the network with the team's make_random_controller(); keeps the error message if it fails
-// (for example while step 4 is still a TODO).
+// Builds the network (evolved genome, else make_random_controller()); keeps the error message if it fails
+// (for example a genome that does not match the architecture).
 void build_network() {
     try {
         if (!app.evolved.empty())

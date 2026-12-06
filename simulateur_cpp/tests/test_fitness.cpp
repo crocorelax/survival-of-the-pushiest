@@ -1,6 +1,5 @@
-// Checks for fitness.cpp, step by step. Build and run `fitness_tests`.
+// Checks for fitness.cpp. Build and run `fitness_tests`.
 //
-// While a step is not written yet, its tests print "TODO" instead of failing.
 // Steps 1-3 are checked on hand-made episodes (a sim::Info filled by hand), so
 // the expected values can be computed on paper; step 4 runs real episodes.
 #include <cmath>
@@ -23,7 +22,7 @@ static int g_fail = 0;
 
 static bool near(double a, double b, double tol = 1e-9) { return std::abs(a - b) < tol; }
 template <class F> static bool throws_invalid(F f) {
-    try { f(); } catch (const std::invalid_argument&) { return true; } catch (const ctrl::Todo&) { throw; } catch (...) { return false; }
+    try { f(); } catch (const std::invalid_argument&) { return true; } catch (...) { return false; }
     return false;
 }
 static const double NaN = std::numeric_limits<double>::quiet_NaN();
@@ -48,7 +47,7 @@ static sim::Info example_episode() {
 
 // ---------------------------------------------------------------- step 1
 static void step1_stage_weights() {
-    // Fitness v2 (report, section 3.10): S1 discover, S2 collect, S3 objective.
+    // Fitness v2 (report, section 3): S1 discover, S2 collect, S3 objective.
     const double expected[3][5] = {   // explore, find, touch, prog, out
         {1.5, 1, 0, 0, 3}, {0.5, 1, 0, 0, 3}, {0, 0.3, 0, 0, 3}};
     CHECK(N_STAGES == 3);
@@ -193,7 +192,7 @@ int main() {
         {"step4_evaluate_is_the_mean", step4_evaluate_is_the_mean},
         {"reverse_penalty", reverse_penalty},
     };
-    int ok = 0, todo = 0, failed = 0;
+    int ok = 0, failed = 0;
     for (const auto& [name, fn] : tests) {
         int before = g_fail;
         try {
@@ -201,14 +200,11 @@ int main() {
             bool good = g_fail == before;
             std::printf("%s %s\n", good ? "ok  " : "FAIL", name);
             (good ? ok : failed)++;
-        } catch (const ctrl::Todo& e) {
-            std::printf("TODO %s  (%s)\n", name, e.what());
-            ++todo;
         } catch (const std::exception& e) {
             std::printf("FAIL %s  (exception: %s)\n", name, e.what());
             ++failed;
         }
     }
-    std::printf("\n%d ok, %d TODO, %d failed\n", ok, todo, failed);
+    std::printf("\n%d ok, %d failed\n", ok, failed);
     return failed ? 1 : 0;
 }

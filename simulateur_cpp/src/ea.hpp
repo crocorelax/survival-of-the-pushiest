@@ -1,15 +1,10 @@
-// Evolutionary algorithm (Task 3, and the provisional mutation of Task 4).
-//
-// Written by the team. Everything here follows the report, section 4:
-//   * parent selection: truncation and tournament ........ section 4.2
-//   * replacement: generational + elitism ................ section 4.3
-//   * crossover X0..X3 and the rules R1, R2, R3 .......... section 4.4
-//   * stage change of the staged fitness ................. section 3.5
+// Evolutionary algorithm (Tasks 3 to 5): gene blocks, selection, crossover, mutation, replacement, stage change
+// and the run loop. Report: section 4 (operators), section 3 (stage change), section 5 and Appendix F.1 (the loop).
 //
 // The helpers that are NOT part of the algorithm (parallel evaluation, CSV logs, configuration file,
-// validation set) are in ea_tools.hpp. They were written with an AI assistant: declare it in the report.
+// validation set) are in ea_tools.hpp; they were written with an AI assistant (report, Appendix E).
 //
-// Check your work at every step by building and running `ea_tests`.
+// Unit tests: tests/test_ea.cpp (target ea_tests).
 #pragma once
 
 #include <cstdint>
@@ -24,16 +19,17 @@ namespace ea {
 
 enum class Selection { Truncation, Tournament };
 
-// The crossover variants compared in experiment E2 (report, table of section 4.4).
+// The crossover variants compared (report, section 4). The final configuration uses BlockWheelsTogether.
 enum class Crossover {
-    None,                  // X0: mutation only
-    UniformGene,           // X1: each gene from parent 1 or parent 2
-    UniformBlock,          // X2: each block (whole neuron) from parent 1 or parent 2
-    BlockWheelsTogether,   // X3: like X2, but yL and yR always from the same parent (rule R1)
+    None,                  // mutation only
+    UniformGene,           // each gene from parent 1 or parent 2
+    UniformBlock,          // each block (whole neuron) from parent 1 or parent 2
+    BlockWheelsTogether,   // like UniformBlock, but yL and yR always from the same parent (rule R1)
 };
 
 // All the hyperparameters of one run. They are read from the "ea" section of the configuration
-// file (ea_tools.hpp, load_params), never hard-coded. Defaults = provisional values of section 4.5.
+// file (ea_tools.hpp, load_params), never hard-coded. The defaults are the starting values of the project;
+// the final configuration is experiments/serie_M/M_D_cam_t180.json.
 struct Params {
     // network (Task 1)
     ctrl::Arch arch = ctrl::Arch::B;
@@ -45,31 +41,31 @@ struct Params {
     // budget
     int pop_size = 50;
     int generations = 150;
-    int episodes = 5;                 // K: layouts per individual and per generation (section 3.7)
+    int episodes = 5;                 // K: layouts per individual and per generation
 
-    // selection and replacement (sections 4.2, 4.3)
+    // selection and replacement (report, section 4)
     Selection selection = Selection::Tournament;
     int tournament_k = 3;
     double truncation_fraction = 0.2; // best 20 %
     int elites = 2;
 
-    // crossover (section 4.4)
+    // crossover (report, section 4)
     Crossover crossover = Crossover::None;
     double p_crossover = 0.5;         // probability that a child is made by crossover
     bool recurrent_follows_hidden = true;   // rule R2 (architecture C only)
 
-    // mutation (provisional, Task 4)
+    // mutation (Task 4)
     double mutation_rate = 0.1;       // probability that one gene is mutated
     double mutation_sigma = 0.2;      // standard deviation of the Gaussian step
 
-    // staged fitness (section 3.5)
+    // staged fitness (report, section 3)
     double w_wall = 0.05;
     double w_reverse = 0.0;           // penalty for reversing more than driving forwards (fitness.hpp, Terms::reverse)
-    double stage_threshold = 0.5;     // fitness v2 (section 3.10); 0.8 in version 1
+    double stage_threshold = 0.5;     // 0.8 in fitness v1
     int stage_patience = 3;           // generations in a row above the threshold
-    int stage_max_generations = 50;   // maximum number of generations in one stage (60 in version 1)
+    int stage_max_generations = 50;   // maximum number of generations in one stage (60 in fitness v1)
 
-    // measures (section 4.5)
+    // validation (report, section 5)
     int validation_size = 20;         // fixed validation layouts
     uint64_t validation_seed = 900000;
     int validation_every = 10;        // generations between two validations
@@ -127,21 +123,21 @@ struct Individual {
     int island = 0;          // island model only: the island it lives on
 };
 
-// ---------------------------------------------------------------- step 1
-// The blocks of the genotype, in the gene order of section 2.6 (Figures 2.2 to 2.10).
+// ---------------------------------------------------------------- gene blocks
+// The blocks of the genotype, in the gene order read by ctrl::decode (Figure 2 of the report for D).
 enum class BlockKind { Hidden, Recurrent, Wheel, Memory, Morph };   // Memory: architecture D, memory node m_k;
                                                                    // Morph: the genes of the evolved plate
 struct Block {
     int start = 0;           // index of the first gene of the block
     int length = 0;          // number of genes
     BlockKind kind = BlockKind::Wheel;
-    int neuron = 0;          // Hidden / Recurrent: j - 1 for h_j / r_j (0 ... H-1). Wheel: 0 = yL, 1 = yR
+    int neuron = 0;          // Hidden / Recurrent: j - 1 for h_j / r_j (0 ... H-1). Wheel: 0 = yL, 1 = yR. Memory: k - 1 for m_k
 };
 
-// A: yL, yR.   B: h_1 ... h_H, yL, yR.   C: h_1 ... h_H, r_1 ... r_H, yL, yR.
+// A: yL, yR.   B: h_1 ... h_H, yL, yR.   C: h_1 ... h_H, r_1 ... r_H, yL, yR.   D: h_1 ... h_H, yL, yR, m_1, m_2.
 std::vector<Block> gene_blocks(ctrl::Arch arch, int n_hidden, int n_in = ctrl::N_INPUTS);
 
-// ---------------------------------------------------------------- step 2
+// ---------------------------------------------------------------- selection
 // Index of the parent chosen by ONE tournament of size k (k drawn WITH replacement).
 // k < 1: throw std::invalid_argument.
 int select_tournament(const std::vector<Individual>& pop, int k, sim::Rng& rng);
@@ -150,37 +146,40 @@ int select_tournament(const std::vector<Individual>& pop, int k, sim::Rng& rng);
 // `sorted_pop` is sorted best first. fraction outside (0, 1]: throw std::invalid_argument.
 int select_truncation(const std::vector<Individual>& sorted_pop, double fraction, sim::Rng& rng);
 
-// ---------------------------------------------------------------- step 3
-// Child genotype from two parent genotypes (rules R1, R2, R3 of section 4.4).
+// ---------------------------------------------------------------- crossover
+// Child genotype from two parent genotypes. R3: gene i of the child is always gene i of p1 or of p2 (genes never
+// move). R1 (BlockWheelsTogether): one draw for both wheel blocks. R2 (recurrent_follows_hidden, C only): block r_j
+// takes the parent of block h_j.
 // Different lengths: throw std::invalid_argument.
 std::vector<double> crossover(const std::vector<double>& p1, const std::vector<double>& p2, Crossover type,
                               const std::vector<Block>& blocks, bool recurrent_follows_hidden, sim::Rng& rng);
 
-// ---------------------------------------------------------------- step 4
-// Provisional Gaussian mutation (to be discussed in Task 4): each gene, with probability `rate`,
+// ---------------------------------------------------------------- mutation
+// Gaussian mutation: each gene, with probability `rate`,
 // gets a step drawn from N(0, sigma), then is clipped to [-bound, bound].
 void mutate(std::vector<double>& genome, double rate, double sigma, double bound, sim::Rng& rng);
 
-// ---------------------------------------------------------------- step 5
+// ---------------------------------------------------------------- reproduction
 // One child: crossover (with probability p_crossover) or copy of p1, then mutation.
 // Its family is the family of the parent that gave it the most genes.
 Individual make_child(const Individual& p1, const Individual& p2, const Params& p,
                       const std::vector<Block>& blocks, sim::Rng& rng);
 
-// ---------------------------------------------------------------- step 6
+// ---------------------------------------------------------------- replacement
 // Generational replacement with elitism: the next population (same size), from the current one
 // (evaluated, in any order).
 std::vector<Individual> next_generation(std::vector<Individual> pop, const Params& p,
                                         const std::vector<Block>& blocks, sim::Rng& rng);
 
-// ---------------------------------------------------------------- step 7
+// ---------------------------------------------------------------- evaluation
 // Evaluate one individual on the layouts of this generation: sets ind.fitness and ind.terms.
 // `sim` is a simulator owned by the calling thread (ea_tools.cpp runs several of them in parallel).
 void evaluate(Individual& ind, sim::Simulator& sim, const std::vector<sim::EnvSpec>& envs, int stage,
               const Params& p);
 
-// ---------------------------------------------------------------- step 8
-// Stage change of the staged fitness (section 3.5).
+// ---------------------------------------------------------------- stage change
+// Stage change of the staged fitness (report, section 3): the watched term of the best individual must reach
+// stage_threshold stage_patience generations in a row, or the stage ends after stage_max_generations.
 struct StageState {
     int stage = 1;                  // 1 ... fit::N_STAGES
     int streak = 0;                 // generations in a row where the best reached the threshold
@@ -193,7 +192,7 @@ double stage_term(const fit::Terms& t, int stage);
 // Called once per generation with the BEST individual. Returns true if the stage changed.
 bool update_stage(StageState& s, const Individual& best, const Params& p);
 
-// ---------------------------------------------------------------- step 9
+// ---------------------------------------------------------------- the whole run
 class RunLog;   // ea_tools.hpp
 
 struct RunResult {
@@ -203,7 +202,7 @@ struct RunResult {
     int generations = 0;               // generations actually run
 };
 
-// The whole evolutionary loop (Task 5 pseudocode). `log` may be nullptr (no files written).
+// The whole evolutionary loop (report, Appendix F.1). `log` may be nullptr (no files written).
 RunResult run(const Params& p, const sim::Config& cfg, RunLog* log);
 
 }  // namespace ea

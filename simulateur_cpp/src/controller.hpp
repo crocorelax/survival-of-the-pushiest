@@ -1,17 +1,12 @@
 // Neural controller (Task 1): genotype -> network -> wheel commands.
-//
-// Written by the team. Everything here follows the report, section 2:
-//   * architectures A, B, C and their equations ........ section 2.2
-//   * gene initialisation and bounds .................... section 2.4
-//   * decoding steps ..................................... section 2.5
-//   * gene order (Figures 2.2 to 2.10) ................... section 2.6
+// Report, section 2: architectures A to D, gene initialisation and bounds, decoding, gene order (Figure 2 for D).
 //
 // How the simulator uses a controller:
 //     std::vector<double> obs = sim.reset(env);        // 11 values in [0, 1]
 //     auto wheels = controller(obs);                   // {left, right} in [-1, 1]
 //     obs = sim.step(wheels[0], wheels[1]);
 //
-// Check your work at every step by building and running `controller_tests`.
+// Unit tests: tests/test_controller.cpp (target controller_tests).
 #pragma once
 
 #include <array>
@@ -26,11 +21,6 @@ namespace ctrl {
 constexpr int N_INPUTS = 11;   // default: 8 IR + 2 light + 1 camera. Another sensor set (sim::Config::n_inputs())
                                // gives another n_in: pass it to the functions below.
 constexpr int N_OUTPUTS = 2;   // left wheel, right wheel
-
-// Thrown by the parts of the skeleton that are not written yet (the tests show them as "TODO").
-struct Todo : std::logic_error {
-    using std::logic_error::logic_error;
-};
 
 // A: no hidden layer, B: one hidden layer, C: one recurrent hidden layer (Elman),
 // D: one hidden layer that also reads, from the previous step, the two wheel commands and two free memory nodes
@@ -47,13 +37,12 @@ constexpr int N_MEMORY = 2;    // architecture D: number of memory nodes
 // "A", "B", "C", "D" or "NEAT" -> Arch. Anything else: throw std::invalid_argument.
 Arch parse_arch(const std::string& name);
 
-// Number of genes G of an architecture (formulas of section 2.2).
+// Number of genes G of an architecture (report, section 2).
 // n_hidden = H, ignored for A. With the defaults and H = 9: A -> 24, B -> 128, C -> 209, D -> 9 * (11 + 2 + 2 + 1) +
 // (2 + 2) * (9 + 1) = 184.
 int genome_length(Arch arch, int n_hidden, int n_in = N_INPUTS, int n_out = N_OUTPUTS);
 
-// Initial genotype: G genes drawn uniformly in [-init_range, init_range] (section 2.4).
-// Use rng.uniform(a, b) from sim.hpp.
+// Initial genotype: G genes drawn uniformly in [-init_range, init_range].
 std::vector<double> random_genome(Arch arch, int n_hidden, sim::Rng& rng, double init_range = 1.0,
                                   int n_in = N_INPUTS);
 
@@ -71,10 +60,8 @@ struct Weights {
     std::vector<double> b_out;   // n_out    : bias of each wheel (D: n_out + n_mem, the memory nodes too)
 };
 
-// Cut the genotype into weights, in the gene order of section 2.6.
-// A genotype of the wrong length: throw std::invalid_argument.
-// Tip: keep a position `pos` in the genome and move it forward as you read each block
-// (block h_j = 11 weights then 1 bias, etc.).
+// Cut the genotype into weights, block after block, in the gene order of ea::gene_blocks() (Figure 2 of the
+// report for D). A genotype of the wrong length: throw std::invalid_argument.
 Weights decode(const std::vector<double>& genome, Arch arch, int n_hidden, int n_in = N_INPUTS,
                int n_out = N_OUTPUTS);
 
@@ -84,10 +71,10 @@ public:
     // n_in: number of inputs = sim::Config::n_inputs() (11 with the default sensors).
     Controller(const std::vector<double>& genome, Arch arch, int n_hidden, int n_in = N_INPUTS);
 
-    // Start of an episode: the memory h is set back to 0.
+    // Start of an episode: every memory (h for C, previous outputs for D, node values for NEAT) is set back to 0.
     void reset();
 
-	// Compute the wheel commands from the current observation.
+    // Compute the wheel commands from the current observation.
     std::array<double, 2> operator()(const std::vector<double>& obs);
 
 private:
@@ -107,8 +94,7 @@ private:
 };
 
 // A controller whose genome is drawn at random (used by the window app to watch an untrained network).
-// The same seed must always give the same genome, so that a run can be replayed:
-// create a sim::Rng from `seed`, draw the genome with random_genome(), build the Controller.
+// The same seed always gives the same genome, so that a run can be replayed.
 Controller make_random_controller(Arch arch, int n_hidden, uint64_t seed, double init_range = 1.0,
                                   int n_in = N_INPUTS);
 

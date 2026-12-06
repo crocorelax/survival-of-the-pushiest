@@ -1,11 +1,8 @@
-// Checks for controller.cpp, step by step. Build and run `controller_tests`.
-//
-// While a step is not written yet, its tests print "TODO" instead of failing:
-// that is normal. Work step by step until everything says "ok".
+// Checks for controller.cpp. Build and run `controller_tests`.
 //
 // The decode tests use a trick: a genome equal to {0, 1, 2, ..., G-1}, so each
 // weight contains the NUMBER of its gene, which must match the report
-// (section 2.6 and Figures 2.2 to 2.10).
+// (section 2 and Figure 2).
 #include <cmath>
 #include <cstdio>
 #include <functional>
@@ -38,7 +35,7 @@ static bool row_is(const std::vector<double>& M, int n_cols, int row, int first_
     return true;
 }
 template <class F> static bool throws_invalid(F f) {
-    try { f(); } catch (const std::invalid_argument&) { return true; } catch (const Todo&) { throw; } catch (...) { return false; }
+    try { f(); } catch (const std::invalid_argument&) { return true; } catch (...) { return false; }
     return false;
 }
 
@@ -262,7 +259,7 @@ int main() {
         {"archD_genome_and_order", archD_genome_and_order},
         {"archD_remembers_and_resets", archD_remembers_and_resets},
     };
-    int ok = 0, todo = 0, failed = 0;
+    int ok = 0, failed = 0;
     for (const auto& [name, fn] : tests) {
         int before = g_fail;
         try {
@@ -270,14 +267,11 @@ int main() {
             bool good = g_fail == before;
             std::printf("%s %s\n", good ? "ok  " : "FAIL", name);
             (good ? ok : failed)++;
-        } catch (const Todo& e) {
-            std::printf("TODO %s  (%s)\n", name, e.what());
-            ++todo;
         } catch (const std::exception& e) {
             std::printf("FAIL %s  (exception: %s)\n", name, e.what());
             ++failed;
         }
     }
-    std::printf("\n%d ok, %d TODO, %d failed\n", ok, todo, failed);
+    std::printf("\n%d ok, %d failed\n", ok, failed);
     return failed ? 1 : 0;
 }

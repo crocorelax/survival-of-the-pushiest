@@ -1,9 +1,8 @@
-// Checks for ea.cpp, step by step. Build and run `ea_tests`.
+// Checks for ea.cpp. Build and run `ea_tests`.
 //
-// While a step is not written yet, its tests print "TODO" instead of failing.
 // The random operators (selection, crossover, mutation) are checked statistically: they are run
 // thousands of times and the frequencies are compared with the probabilities of the report
-// (e.g. Figure 4.1), with a tolerance.
+// (section 4), with a tolerance.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -29,7 +28,7 @@ static int g_fail = 0;
 
 static bool near(double a, double b, double tol = 1e-9) { return std::abs(a - b) < tol; }
 template <class F> static bool throws_invalid(F f) {
-    try { f(); } catch (const std::invalid_argument&) { return true; } catch (const ctrl::Todo&) { throw; } catch (...) { return false; }
+    try { f(); } catch (const std::invalid_argument&) { return true; } catch (...) { return false; }
     return false;
 }
 
@@ -126,7 +125,7 @@ static void step2a_tournament() {
         }
         for (int i = 0; i < N; ++i) {
             int r = rank_of[i];
-            double expected = (std::pow(N - r + 1, k) - std::pow(N - r, k)) / std::pow(N, k);   // Figure 4.1
+            double expected = (std::pow(N - r + 1, k) - std::pow(N - r, k)) / std::pow(N, k);   // tournament with replacement
             CHECK(near(double(count[i]) / draws, expected, 0.012));
         }
     }
@@ -403,7 +402,7 @@ static void step7_evaluate() {
 
 // ---------------------------------------------------------------- step 8
 static void step8a_stage_term() {
-    // Fitness v2 (report, section 3.10): S1 -> find, S2 -> out, S3 (last stage) -> 0.
+    // Fitness v2 (report, section 3): S1 -> find, S2 -> out, S3 (last stage) -> 0.
     fit::Terms t;
     t.explore = 0.9; t.find = 0.1; t.touch = 0.2; t.prog = 0.3; t.out = 0.4;
     CHECK(near(stage_term(t, 1), 0.1) && near(stage_term(t, 2), 0.4) && near(stage_term(t, 3), 0.0));
@@ -584,7 +583,7 @@ int main() {
         {"tools_seed_population", tools_seed_population},
         {"tools_morphology", tools_morphology},
     };
-    int ok = 0, todo = 0, failed = 0;
+    int ok = 0, failed = 0;
     for (const auto& [name, fn] : tests) {
         int before = g_fail;
         try {
@@ -592,14 +591,11 @@ int main() {
             bool good = g_fail == before;
             std::printf("%s %s\n", good ? "ok  " : "FAIL", name);
             (good ? ok : failed)++;
-        } catch (const ctrl::Todo& e) {
-            std::printf("TODO %s  (%s)\n", name, e.what());
-            ++todo;
         } catch (const std::exception& e) {
             std::printf("FAIL %s  (exception: %s)\n", name, e.what());
             ++failed;
         }
     }
-    std::printf("\n%d ok, %d TODO, %d failed\n", ok, todo, failed);
+    std::printf("\n%d ok, %d failed\n", ok, failed);
     return failed ? 1 : 0;
 }

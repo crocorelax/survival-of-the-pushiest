@@ -15,7 +15,7 @@
 // flat list of numbers that ctrl::Controller reads for Arch::NEAT (controller.hpp), so best_genome.txt, evaluate and
 // the app work unchanged.
 //
-// Written with an AI assistant (declare it in the report).
+// Report, Appendix C.1. Written with an AI assistant (report, Appendix E).
 #pragma once
 
 #include <map>

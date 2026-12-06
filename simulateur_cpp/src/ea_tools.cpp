@@ -283,7 +283,7 @@ void evaluate_population(std::vector<Individual>& pop, const std::vector<sim::En
             }
         });
     for (auto& th : threads) th.join();
-    if (error) std::rethrow_exception(error);   // e.g. ctrl::Todo from an unfinished step
+    if (error) std::rethrow_exception(error);
 }
 
 // ---------------------------------------------------------------- measures

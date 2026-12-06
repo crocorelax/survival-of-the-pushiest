@@ -21,7 +21,7 @@
 // (empty if not all out), wall hits, time against a wall, robot left the arena, area covered, distance,
 // time reversing, wheel odometry forwards / backwards, and the bucket closest to a corner of the arena at the start
 // (its distance to the corner, and 1 if it was pushed out).
-// Written with an AI assistant (declare it in the report).
+// Written with an AI assistant (report, Appendix E).
 #include <algorithm>
 #include <array>
 #include <cmath>

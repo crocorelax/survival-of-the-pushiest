@@ -15,7 +15,7 @@
 //                    their last VALIDATION score (generations.csv), never by the analysis or test layouts
 //   --start-stage N  stage of the first generation (default: the configuration, 1)
 //
-// Written with an AI assistant (declare it in the report).
+// Written with an AI assistant (report, Appendix E).
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -187,9 +187,6 @@ int main(int argc, char** argv) {
                                                : ea::run(p, cfg, &log);
             std::printf("=== done: best fitness %.3f, stage %d, %d generations\n", r.best_fitness, r.final_stage, r.generations);
         }
-    } catch (const ctrl::Todo& e) {
-        std::fprintf(stderr, "Not written yet: %s\n", e.what());
-        return 3;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;

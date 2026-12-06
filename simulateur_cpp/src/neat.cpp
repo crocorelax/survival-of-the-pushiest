@@ -1,4 +1,4 @@
-// NEAT, see neat.hpp. Written with an AI assistant (declare it in the report).
+// NEAT, see neat.hpp. Written with an AI assistant (report, Appendix E).
 #include "neat.hpp"
 
 #include <algorithm>
