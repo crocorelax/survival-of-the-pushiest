@@ -1,0 +1,2 @@
+lesion: memory
+100 layouts, 180 s: 16.7 % of the buckets out, 2 / 100 layouts fully cleared (median time 69.4 s), robot left the arena 82 times

@@ -1,0 +1,5 @@
+results\K_D_nocam_t180_mut\seed_1\best_genome.txt
+results\K_D_nocam_t180_mut\seed_2\best_genome.txt
+results\K_D_nocam_t180_mut\seed_3\best_genome.txt
+results\K_D_nocam_t180_mut\seed_4\best_genome.txt
+results\K_D_nocam_t180_mut\seed_5\best_genome.txt

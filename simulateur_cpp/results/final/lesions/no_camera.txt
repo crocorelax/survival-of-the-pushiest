@@ -1,0 +1,2 @@
+lesion: camera
+100 layouts, 180 s: 2.9 % of the buckets out, 0 / 100 layouts fully cleared, robot left the arena 1 times

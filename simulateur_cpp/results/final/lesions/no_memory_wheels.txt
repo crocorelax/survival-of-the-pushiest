@@ -1,0 +1,2 @@
+lesion: memory,wheels
+100 layouts, 180 s: 12.1 % of the buckets out, 0 / 100 layouts fully cleared, robot left the arena 7 times

@@ -1,0 +1,2 @@
+evolved plate: length 0.151 m, bend 0.0 deg
+100 layouts, 60 s: 23.3 % of the buckets out, 1 / 100 layouts fully cleared (median time 42.3 s), robot left the arena 0 times

@@ -1,0 +1,5 @@
+results\K_D_cam_t180\seed_1\best_genome.txt
+results\K_D_cam_t180\seed_2\best_genome.txt
+results\K_D_cam_t180\seed_3\best_genome.txt
+results\K_D_cam_t180\seed_4\best_genome.txt
+results\K_D_cam_t180\seed_5\best_genome.txt

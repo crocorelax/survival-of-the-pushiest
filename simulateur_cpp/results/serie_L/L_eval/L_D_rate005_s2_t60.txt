@@ -1,0 +1,1 @@
+100 layouts, 60 s: 5.6 % of the buckets out, 0 / 100 layouts fully cleared, robot left the arena 7 times

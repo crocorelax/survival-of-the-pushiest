@@ -1,0 +1,16 @@
+# Course notes and revision tracking: not part of the project
+cours/
+exos/
+recap.html
+_etat.json
+.vscode/
+
+# Build outputs and IDE caches (Visual Studio, CMake, Python)
+simulateur_cpp/out/
+simulateur_cpp/.vs/
+simulateur_cpp/build/
+__pycache__/
+*.pyc
+
+# Runs of the first physics model: kept on disk, not in the repository
+simulateur_cpp/results/archive/

@@ -1,0 +1,5 @@
+results\serie_M\M_D_cam_t180\seed_8\best_genome.txt
+results\serie_M\M_D_cam_t180\seed_10\best_genome.txt
+results\serie_M\M_D_cam_t180\seed_1\best_genome.txt
+results\serie_M\M_D_cam_t180\seed_6\best_genome.txt
+results\serie_M\M_D_cam_t180\seed_9\best_genome.txt

@@ -1,0 +1,1 @@
+results\serie_K\K_D_cam_t180\seed_5\best_genome.txt
